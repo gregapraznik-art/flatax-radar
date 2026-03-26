@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flatex Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07090d; --surface:#0d1117; --surface2:#131a22; --surface3:#192130;
+  --border:#1c2738; --border2:#243347;
+  --gold:#e8b84b; --gold2:#f5d07a;
+  --green:#2ecc88; --red:#ff4f4f; --yellow:#f0c040;
+  --blue:#4a9eff; --purple:#a87fff;
+  --text:#dde4ed; --text2:#7d92a8; --text3:#3d5268;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(232,184,75,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(232,184,75,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 28px 80px;}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 0 28px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.logo{display:flex;align-items:center;gap:13px;}
+.logo-mark{width:44px;height:44px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.logo-name{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;letter-spacing:-.5px;}
+.logo-name span{color:var(--gold);}
+.logo-sub{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3);margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:14px;}
+.free-pill{display:flex;align-items:center;gap:6px;padding:4px 13px;border-radius:20px;background:rgba(46,204,136,.08);border:1px solid rgba(46,204,136,.2);font-family:'DM Mono',monospace;font-size:10px;color:var(--green);}
+.clock{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);}
+
+/* KEY BAR */
+.key-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:20px;}
+.key-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.key-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);white-space:nowrap;}
+.key-in{flex:1;min-width:200px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:8px 12px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);outline:none;transition:border-color .2s;}
+.key-in::placeholder{color:var(--text3);}
+.key-in:focus{border-color:var(--gold);}
+.key-st{font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.key-st.ok{color:var(--green);background:rgba(46,204,136,.08);border:1px solid rgba(46,204,136,.2);}
+.key-st.none{color:var(--text3);background:var(--surface2);border:1px solid var(--border);}
+.key-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.step-pill{font-family:'DM Mono',monospace;font-size:10px;padding:4px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);display:flex;align-items:center;gap:5px;}
+.step-num{width:16px;height:16px;border-radius:50%;background:var(--gold);color:#07090d;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fh-link{font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(232,184,75,.3);}
+.fh-link:hover{border-color:var(--gold);}
+.key-note{font-size:11px;color:var(--text3);margin-top:8px;}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start;}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:sticky;top:20px;}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--surface2);}
+.panel-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.panel-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);background:var(--surface3);padding:2px 8px;border-radius:10px;}
+.add-row{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);}
+.add-in{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);outline:none;text-transform:uppercase;transition:border-color .2s;}
+.add-in::placeholder{color:var(--text3);text-transform:none;}
+.add-in:focus{border-color:var(--gold);}
+.add-btn{background:var(--gold);color:#07090d;border:none;border-radius:6px;padding:7px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;}
+.add-btn:hover{background:var(--gold2);}
+.watchlist{max-height:350px;overflow-y:auto;}
+.wl-empty{padding:28px 16px;text-align:center;}
+.wl-empty-icon{font-size:26px;opacity:.3;margin-bottom:8px;}
+.wl-empty-txt{font-size:12px;color:var(--text3);line-height:1.7;}
+.wl-item{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);transition:background .15s;}
+.wl-item:hover{background:var(--surface2);}
+.wl-item:last-child{border-bottom:none;}
+.wl-ticker{font-family:'DM Mono',monospace;font-size:13px;color:var(--gold);min-width:75px;}
+.wl-name{font-size:12px;color:var(--text2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wl-type{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;padding:2px 6px;border-radius:3px;}
+.wl-type.etf{color:var(--purple);background:rgba(168,127,255,.1);border:1px solid rgba(168,127,255,.2);}
+.wl-type.stock{color:var(--blue);background:rgba(74,158,255,.1);border:1px solid rgba(74,158,255,.15);}
+.wl-type.crypto{color:var(--yellow);background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.15);}
+.wl-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px;transition:color .2s;}
+.wl-del:hover{color:var(--red);}
+.scan-wrap{padding:14px 16px;background:var(--surface2);border-top:1px solid var(--border);}
+.scan-main{width:100%;padding:11px;background:var(--gold);color:#07090d;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.scan-main:hover{background:var(--gold2);}
+.scan-main:disabled{opacity:.5;cursor:not-allowed;}
+.scan-main .spinner{width:14px;height:14px;border:2px solid rgba(0,0,0,.25);border-top-color:#000;border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:8px;}
+
+.presets-panel{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.presets-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.preset-pills{display:flex;flex-wrap:wrap;gap:6px;}
+.preset-pill{font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all .15s;}
+.preset-pill:hover{border-color:var(--gold);color:var(--gold);}
+.preset-pill.in-wl{border-color:var(--gold);background:rgba(232,184,75,.1);color:var(--gold);}
+
+.legend{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.legend-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.legend-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:var(--text2);}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* SIGNALS */
+.signals-area{display:flex;flex-direction:column;gap:16px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.stat-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+.stat-val.gold{color:var(--gold);}
+.stat-val.green{color:var(--green);}
+.stat-val.red{color:var(--red);}
+.stat-val.blue{color:var(--blue);}
+
+.signal-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;animation:rise .4s ease both;transition:box-shadow .2s;margin-bottom:14px;}
+.signal-card:hover{box-shadow:0 8px 36px rgba(0,0,0,.5);}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.signal-top{display:flex;}
+.verdict-col{width:80px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:20px 8px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.8px;text-transform:uppercase;}
+.verdict-col.buy  {background:rgba(46,204,136,.1); color:var(--green); border-right:1px solid rgba(46,204,136,.2);}
+.verdict-col.watch{background:rgba(240,192,64,.08);color:var(--yellow);border-right:1px solid rgba(240,192,64,.15);}
+.verdict-col.wait {background:rgba(74,158,255,.08);color:var(--blue);  border-right:1px solid rgba(74,158,255,.15);}
+.verdict-col.sell {background:rgba(255,79,79,.08); color:var(--red);   border-right:1px solid rgba(255,79,79,.15);}
+.verdict-icon{font-size:22px;}
+.signal-body{flex:1;padding:16px 18px;min-width:0;}
+.sig-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.sig-left{flex:1;min-width:0;}
+.sig-ticker{font-family:'DM Mono',monospace;font-size:20px;color:var(--gold);}
+.sig-name{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sig-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.sig-price{font-family:'DM Mono',monospace;font-size:18px;color:var(--text);}
+.sig-change{font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:5px;}
+.sig-change.up  {color:var(--green);background:rgba(46,204,136,.1);}
+.sig-change.down{color:var(--red);  background:rgba(255,79,79,.1);}
+.sig-change.flat{color:var(--text3);background:var(--surface2);}
+.sig-reason{font-size:12px;color:var(--text2);line-height:1.55;margin-bottom:12px;padding:9px 13px;background:var(--surface2);border-left:2px solid var(--gold);border-radius:0 6px 6px 0;}
+.sig-reason-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.sig-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.sig-tag{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--surface3);color:var(--text2);border:1px solid var(--border2);}
+
+.news-list{border-top:1px solid var(--border);}
+.news-item{display:flex;align-items:flex-start;gap:10px;padding:9px 18px;border-bottom:1px solid var(--border);transition:background .15s;}
+.news-item:last-child{border-bottom:none;}
+.news-item:hover{background:var(--surface2);}
+.news-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.news-dot.pos{background:var(--green);}
+.news-dot.neg{background:var(--red);}
+.news-dot.neu{background:var(--text3);}
+.news-content{flex:1;min-width:0;}
+.news-headline{font-size:12px;color:var(--text);line-height:1.4;}
+.news-link{color:var(--text);text-decoration:none;}
+.news-link:hover{color:var(--gold);}
+.news-meta{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:3px;}
+
+.err-bar{background:rgba(255,79,79,.08);border:1px solid rgba(255,79,79,.2);border-radius:8px;padding:12px 16px;color:var(--red);font-size:12px;margin-bottom:16px;display:none;line-height:1.7;}
+.empty-signals{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:60px 24px;text-align:center;}
+.empty-icon{font-size:42px;opacity:.3;margin-bottom:12px;}
+.empty-ttl{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text2);margin-bottom:6px;}
+.empty-sub{font-size:13px;color:var(--text3);line-height:1.7;}
+.skel-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.sk{background:var(--border);border-radius:4px;animation:shimmer 1.6s infinite;}
+@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr;}.panel{position:static;}.stats-row{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.wrap{padding:0 14px 60px;}header{flex-direction:column;gap:10px;align-items:flex-start;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">📡</div>
+    <div>
+      <div class="logo-name">Flatex <span>Radar</span></div>
+      <div class="logo-sub">Live stock signals · Powered by Finnhub · flatex.at</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="free-pill">✓ FREE</div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<!-- KEY BAR -->
+<div class="key-bar">
+  <div class="key-row">
+    <span style="font-size:15px;flex-shrink:0">🔑</span>
+    <div class="key-lbl">Finnhub Key</div>
+    <input class="key-in" id="fhKey" type="password" placeholder="Paste your free Finnhub API key…" autocomplete="off" spellcheck="false" oninput="updateKeyUI()"/>
+    <div class="key-st none" id="keyStatus">NOT SET</div>
+    <span style="font-size:11px;color:var(--text3)">🔒 Saved in browser</span>
+  </div>
+  <div class="key-steps">
+    <div class="step-pill"><div class="step-num">1</div><a class="fh-link" href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a> — free, no credit card</div>
+    <div class="step-pill"><div class="step-num">2</div>Copy key from dashboard</div>
+    <div class="step-pill"><div class="step-num">3</div>Paste above — saved automatically</div>
+  </div>
+</div>
+
+<div class="main-grid">
+  <aside>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">📋 Watchlist</div>
+        <div class="panel-count" id="wlCount">0 instruments</div>
+      </div>
+      <div class="add-row">
+        <input class="add-in" id="tickerIn" placeholder="e.g. NVDA, AAPL, ASML" maxlength="20" onkeydown="if(event.key==='Enter')addTicker()"/>
+        <button class="add-btn" onclick="addTicker()">+ Add</button>
+      </div>
+      <div class="watchlist" id="watchlist"></div>
+      <div class="scan-wrap">
+        <button class="scan-main" id="scanBtn" onclick="runScan()">
+          <span>⚡</span> Fetch Live Signals
+        </button>
+        <div class="scan-hint" id="scanHint">Add key + instruments to start</div>
+      </div>
+    </div>
+
+    <div class="presets-panel">
+      <div class="presets-lbl">Popular on Flatex.at</div>
+      <div class="preset-pills" id="presets"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-lbl">Signal Logic</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--green)"></div>BUY — strong upward momentum + positive news</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--yellow)"></div>WATCH — mild positive signals, monitor</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--blue)"></div>WAIT — neutral, no clear direction</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--red)"></div>SELL — negative momentum or bad news</div>
+      <div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6">Based on: day % change, 52w position,<br/>news headline sentiment scoring.</div>
+    </div>
+  </aside>
+
+  <div class="signals-area">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-lbl">Tracked</div><div class="stat-val gold" id="sTotal">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Buy Signals</div><div class="stat-val green" id="sBuy">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Sell / Caution</div><div class="stat-val red" id="sSell">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Last Scan</div><div class="stat-val blue" id="sTime" style="font-size:13px;padding-top:6px">—</div></div>
+    </div>
+    <div class="err-bar" id="errBar"></div>
+    <div id="signalsOut">
+      <div class="empty-signals">
+        <div class="empty-icon">🛰</div>
+        <div class="empty-ttl">Radar is ready</div>
+        <div class="empty-sub">
+          Enter your free Finnhub key above,<br/>
+          add instruments from your Flatex watchlist,<br/>
+          then hit Fetch Live Signals.<br/><br/>
+          <span style="color:var(--text2)">Use standard symbols:</span><br/>
+          <span style="color:var(--gold)">NVDA · AAPL · MSFT · ASML · SAP · VOW3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const FH = 'https://finnhub.io/api/v1';
+
+const PRESETS = [
+  {t:'NVDA',  n:'NVIDIA Corporation',   type:'stock'},
+  {t:'MSFT',  n:'Microsoft Corp',       type:'stock'},
+  {t:'AAPL',  n:'Apple Inc',            type:'stock'},
+  {t:'ASML',  n:'ASML Holding',         type:'stock'},
+  {t:'AMZN',  n:'Amazon',               type:'stock'},
+  {t:'META',  n:'Meta Platforms',       type:'stock'},
+  {t:'TSM',   n:'TSMC',                 type:'stock'},
+  {t:'SAP',   n:'SAP SE',               type:'stock'},
+  {t:'VOW3',  n:'Volkswagen AG',        type:'stock'},
+  {t:'BAYN',  n:'Bayer AG',             type:'stock'},
+  {t:'BINANCE:BTCUSDT', n:'Bitcoin',    type:'crypto'},
+  {t:'BINANCE:ETHUSDT', n:'Ethereum',   type:'crypto'},
+];
+
+const POS_KW = ['beat','record','growth','surge','upgrade','strong','profit','raise','exceed','approve','launch','deal','breakthrough','expand','dividend','gain','rally','outperform','increase','rise','positive','buy'];
+const NEG_KW = ['miss','loss','downgrade','cut','warn','decline','drop','fall','fine','penalty','lawsuit','weak','disappoint','layoff','bankruptcy','decrease','lower','negative','sell','crash','risk','fraud'];
+
+// ── STATE ──
+let watchlist = JSON.parse(localStorage.getItem('flatex_wl_v3') || '[]');
+function saveWL(){ localStorage.setItem('flatex_wl_v3', JSON.stringify(watchlist)); }
+function getKey(){ return document.getElementById('fhKey').value.trim(); }
+
+// ── CLOCK ──
+setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLocaleTimeString('de-AT',{hour12:false}); },1000);
+document.getElementById('clock').textContent = new Date().toLocaleTimeString('de-AT',{hour12:false});
+
+// ── KEY ──
+function updateKeyUI(){
+  const key = getKey();
+  const el = document.getElementById('keyStatus');
+  el.textContent = key.length > 10 ? '✓ SAVED' : 'NOT SET';
+  el.className   = key.length > 10 ? 'key-st ok' : 'key-st none';
+  if(key.length > 10) localStorage.setItem('fh_key', key);
+  refreshHint();
+}
+
+function refreshHint(){
+  const hint = document.getElementById('scanHint');
+  if(getKey().length < 10){ hint.textContent = 'Enter your Finnhub key first'; return; }
+  hint.textContent = watchlist.length
+    ? 'Ready — ' + watchlist.length + ' instrument' + (watchlist.length>1?'s':'')
+    : 'Add instruments to start';
+}
+
+// Load saved key on startup
+(function(){
+  const saved = localStorage.getItem('fh_key');
+  if(saved){ document.getElementById('fhKey').value = saved; updateKeyUI(); }
+})();
+
+// ── WATCHLIST ──
+function renderWatchlist(){
+  const el = document.getElementById('watchlist');
+  document.getElementById('wlCount').textContent = watchlist.length + ' instrument' + (watchlist.length!==1?'s':'');
+  refreshHint();
+  if(!watchlist.length){
+    el.innerHTML = '<div class="wl-empty"><div class="wl-empty-icon">📭</div><div class="wl-empty-txt">Add tickers from your Flatex account<br/><br/>NVDA · AAPL · ASML · SAP<br/>VOW3 · BAYN · META · TSM</div></div>';
+    return;
+  }
+  el.innerHTML = watchlist.map((w,i)=>`
+    <div class="wl-item">
+      <div class="wl-ticker">${w.t}</div>
+      <div class="wl-name">${w.n||''}</div>
+      <div class="wl-type ${w.type||'stock'}">${w.type||'stock'}</div>
+      <button class="wl-del" onclick="removeTicker(${i})">×</button>
+    </div>`).join('');
+}
+
+function removeTicker(i){ watchlist.splice(i,1); saveWL(); renderWatchlist(); renderPresets(); }
+
+function addTicker(){
+  const inp = document.getElementById('tickerIn');
+  const raw = inp.value.trim().toUpperCase().replace(/[^A-Z0-9:.\-]/g,'');
+  if(!raw || watchlist.find(w=>w.t===raw)){ inp.value=''; return; }
+  const preset = PRESETS.find(p=>p.t===raw);
+  watchlist.push({t:raw, n:preset?preset.n:'', type:preset?preset.type:'stock'});
+  saveWL(); renderWatchlist(); renderPresets();
+  inp.value='';
+}
+
+function renderPresets(){
+  document.getElementById('presets').innerHTML = PRESETS.map(p=>{
+    const inWL = watchlist.find(w=>w.t===p.t);
+    return `<button class="preset-pill ${inWL?'in-wl':''}" onclick="addFromPreset('${p.t}','${encodeURIComponent(p.n)}','${p.type}')">${p.t.replace('BINANCE:','')}</button>`;
+  }).join('');
+}
+
+function addFromPreset(t,n,type){
+  if(watchlist.find(w=>w.t===t)) return;
+  watchlist.push({t, n:decodeURIComponent(n), type});
+  saveWL(); renderWatchlist(); renderPresets();
+}
+
+// ── FINNHUB FETCH ──
+async function fhFetch(path){
+  const controller = new AbortController();
+  const tid = setTimeout(()=>controller.abort(), 8000);
+  try{
+    const res = await fetch(`${FH}${path}&token=${getKey()}`, {signal:controller.signal});
+    clearTimeout(tid);
+    if(!res.ok){ const e=await res.json().catch(()=>({})); throw new Error(e.error||`HTTP ${res.status}`); }
+    return res.json();
+  } finally { clearTimeout(tid); }
+}
+
+async function fetchQuote(ticker){
+  const d = await fhFetch(`/quote?symbol=${encodeURIComponent(ticker)}`);
+  if(!d.c || d.c===0) throw new Error('No data — check ticker symbol');
+  return { price:d.c, dayChange:d.dp||0, prevClose:d.pc||d.c, high:d.h||0, low:d.l||0 };
+}
+
+async function fetchNews(ticker){
+  const to   = new Date().toISOString().split('T')[0];
+  const from = new Date(Date.now()-7*86400000).toISOString().split('T')[0];
+  try{
+    const d = await fhFetch(`/company-news?symbol=${encodeURIComponent(ticker)}&from=${from}&to=${to}`);
+    return (Array.isArray(d)?d:[]).slice(0,4).map(n=>({
+      title: n.headline||'', url: n.url||'#',
+      source: n.source||'Finnhub', datetime: n.datetime||0,
+    }));
+  } catch(e){ return []; }
+}
+
+// ── SIGNAL CALC ──
+function calcSignal(quote, news){
+  let score=0; const tags=[];
+  const d=quote.dayChange;
+  if(d>=4){score+=2.5;tags.push('strong surge');}
+  else if(d>=2){score+=1.5;tags.push('price up');}
+  else if(d>=.5){score+=.5;tags.push('slight gain');}
+  else if(d<=-4){score-=2.5;tags.push('sharp drop');}
+  else if(d<=-2){score-=1.5;tags.push('price down');}
+  else if(d<=-.5){score-=.5;tags.push('slight loss');}
+  else tags.push('flat day');
+
+  if(quote.high&&quote.low&&quote.high>quote.low){
+    const pos=(quote.price-quote.low)/(quote.high-quote.low);
+    if(pos>.85){score+=.5;tags.push('near 52w high');}
+    if(pos<.15){score-=.5;tags.push('near 52w low');}
+  }
+
+  const txt=news.map(n=>(n.title||'').toLowerCase()).join(' ');
+  let pos=0,neg=0;
+  POS_KW.forEach(w=>{if(txt.includes(w))pos++;});
+  NEG_KW.forEach(w=>{if(txt.includes(w))neg++;});
+  score+=Math.min(pos,4)*.35-Math.min(neg,4)*.35;
+  if(pos>neg&&pos>0)tags.push('positive news');
+  if(neg>pos&&neg>0)tags.push('negative news');
+
+  const verdict=score>=2.5?'buy':score>=.8?'watch':score<=-2?'sell':'wait';
+  const reasons={
+    buy:   `Strong upward momentum: ${d>=0?'+':''}${d.toFixed(2)}% today. Positive signals — potential entry opportunity.`,
+    watch: `Mild positive signal: ${d>=0?'+':''}${d.toFixed(2)}% today. Monitor for confirmation before acting.`,
+    wait:  `No clear direction: ${d>=0?'+':''}${d.toFixed(2)}% today. Mixed signals — hold current position.`,
+    sell:  `Negative pressure: ${d.toFixed(2)}% today. Consider reviewing your position.`,
+  };
+  return {verdict, tags:tags.slice(0,4), reason:reasons[verdict]};
+}
+
+// ── HELPERS ──
+const ICONS={buy:'📈',watch:'👀',sell:'📉',wait:'⏳'};
+function dotClass(title){
+  const t=(title||'').toLowerCase();
+  return POS_KW.some(w=>t.includes(w))&&!NEG_KW.some(w=>t.includes(w))?'pos':
+         NEG_KW.some(w=>t.includes(w))&&!POS_KW.some(w=>t.includes(w))?'neg':'neu';
+}
+function fmtPrice(p){ if(!p||isNaN(p))return'—'; return '$'+p.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtAge(ts){ if(!ts)return''; const h=(Date.now()-ts*1000)/3600000; if(h<1)return Math.round(h*60)+'m ago'; if(h<24)return Math.floor(h)+'h ago'; return Math.floor(h/24)+'d ago'; }
+
+// ── RENDER CARD ──
+function renderCard(item,idx){
+  const{ticker,name,type,quote,news,signal,error}=item;
+  const v=signal.verdict;
+  const chClass=quote.dayChange>.2?'up':quote.dayChange<-.2?'down':'flat';
+  const chStr=(quote.dayChange>=0?'+':'')+quote.dayChange.toFixed(2)+'%';
+  const tags=signal.tags.map(t=>`<span class="sig-tag">${t}</span>`).join('');
+  const newsHtml=news.length
+    ? news.map(n=>`
+        <div class="news-item">
+          <div class="news-dot ${dotClass(n.title)}"></div>
+          <div class="news-content">
+            <div class="news-headline"><a class="news-link" href="${n.url}" target="_blank" rel="noopener">${n.title}</a></div>
+            <div class="news-meta">${n.source}${n.datetime?' · '+fmtAge(n.datetime):''}</div>
+          </div>
+        </div>`).join('')
+    : `<div class="news-item"><div class="news-dot neu"></div><div class="news-content"><div class="news-headline" style="color:var(--text3)">No recent news found.</div></div></div>`;
+  const errBlock=error?`<div style="padding:10px 18px;background:rgba(255,79,79,.05);border-top:1px solid rgba(255,79,79,.15);font-size:12px;color:var(--red)">⚠ ${error}</div>`:'';
+  return `
+    <div class="signal-card" style="animation-delay:${idx*80}ms">
+      <div class="signal-top">
+        <div class="verdict-col ${v}"><div class="verdict-icon">${ICONS[v]}</div>${v.toUpperCase()}</div>
+        <div class="signal-body">
+          <div class="sig-header">
+            <div class="sig-left">
+              <div class="sig-ticker">${ticker}</div>
+              <div class="sig-name">${name||type}</div>
+            </div>
+            <div class="sig-right">
+              <div class="sig-price">${fmtPrice(quote.price)}</div>
+              <div class="sig-change ${chClass}">${chStr}</div>
+            </div>
+          </div>
+          <div class="sig-reason"><div class="sig-reason-lbl">⚡ Signal basis</div>${signal.reason}</div>
+          <div class="sig-tags">${tags}</div>
+        </div>
+      </div>
+      <div class="news-list">${newsHtml}</div>
+      ${errBlock}
+    </div>`;
+}
+
+function showSkeleton(n){
+  document.getElementById('signalsOut').innerHTML=Array.from({length:n},()=>`
+    <div class="skel-card">
+      <div class="sk" style="height:12px;width:80px;margin-bottom:12px"></div>
+      <div class="sk" style="height:22px;width:45%;margin-bottom:8px"></div>
+      <div class="sk" style="height:13px;width:100%;margin-bottom:6px"></div>
+      <div class="sk" style="height:13px;width:80%;margin-bottom:6px"></div>
+      <div class="sk" style="height:13px;width:60%"></div>
+    </div>`).join('');
+}
+
+// ── MAIN SCAN ──
+async function runScan(){
+  const key=getKey();
+  const errBar=document.getElementById('errBar');
+  if(key.length<10){
+    errBar.innerHTML='🔑 Please enter your free Finnhub key. Get one at <a href="https://finnhub.io/register" target="_blank" style="color:var(--gold)">finnhub.io/register</a> — no credit card needed.';
+    errBar.style.display='block'; return;
+  }
+  if(!watchlist.length){
+    errBar.textContent='📋 Add at least one instrument first.';
+    errBar.style.display='block'; return;
+  }
+  errBar.style.display='none';
+  const btn=document.getElementById('scanBtn');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div> Fetching…';
+  showSkeleton(Math.min(watchlist.length,3));
+
+  const results=[];
+  for(const w of watchlist){
+    let quote={price:0,dayChange:0,prevClose:0,high:0,low:0};
+    let news=[],error=null;
+    try{ quote=await fetchQuote(w.t); } catch(e){ error=e.message; }
+    try{ news=await fetchNews(w.t); } catch(e){}
+    const signal=calcSignal(quote,news);
+    if(error) signal.verdict='wait';
+    results.push({ticker:w.t,name:w.n,type:w.type||'stock',quote,news,signal,error});
+    await new Promise(r=>setTimeout(r,200));
+  }
+
+  const order={buy:0,watch:1,wait:2,sell:3};
+  results.sort((a,b)=>order[a.signal.verdict]-order[b.signal.verdict]);
+  document.getElementById('signalsOut').innerHTML=results.map((r,i)=>renderCard(r,i)).join('');
+  document.getElementById('sTotal').textContent=results.length;
+  document.getElementById('sBuy').textContent=results.filter(r=>r.signal.verdict==='buy').length;
+  document.getElementById('sSell').textContent=results.filter(r=>r.signal.verdict==='sell').length;
+  document.getElementById('sTime').textContent=new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+
+  const failed=results.filter(r=>r.error);
+  if(failed.length){
+    errBar.innerHTML=`⚠ Could not load: <strong>${failed.map(r=>r.ticker).join(', ')}</strong> — verify at <a href="https://finnhub.io/stock-symbol-list" target="_blank" style="color:var(--gold)">finnhub.io/stock-symbol-list</a>`;
+    errBar.style.display='block';
+  }
+  btn.disabled=false; btn.innerHTML='<span>⚡</span> Fetch Live Signals';
+}
+
+// ── INIT ──
+renderPresets();
+renderWatchlist();
+</script>
+</body>
+</html>
